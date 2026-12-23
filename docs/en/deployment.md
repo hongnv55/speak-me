@@ -36,9 +36,9 @@ bash start.sh
 | `bash start.sh test` | Measure correction quality and speed, while the app is running |
 | `bash start.sh bench 1 5 6` | Simulate 1, 5 and 6 people talking at once; stop the app first |
 
-Python, uv, llama.cpp and the libraries go to `~/.local/share/engimprove`. Nothing is installed system-wide. If the prebuilt llama.cpp does not run on your CPU, the script compiles it, which needs `git` and `build-essential`.
+Python, uv, llama.cpp and the libraries go to `~/.local/share/speak-me`. Nothing is installed system-wide. If the prebuilt llama.cpp does not run on your CPU, the script compiles it, which needs `git` and `build-essential`.
 
-Logs: `~/.local/share/engimprove/logs/`.
+Logs: `~/.local/share/speak-me/logs/`.
 
 ## Docker
 
@@ -80,7 +80,7 @@ docker compose restart
 Component logs and tests:
 
 ```bash
-docker compose exec app sh -c 'tail -n 50 /opt/engimprove/logs/*.log'
+docker compose exec app sh -c 'tail -n 50 /opt/speak-me/logs/*.log'
 docker compose exec app bash start.sh test
 docker compose down && docker compose run --rm app bash start.sh bench 1 5 6
 ```
@@ -156,7 +156,7 @@ Then open <http://localhost:8321> there.
 **HTTPS reverse proxy**, for phones or a permanent address. Example for [Caddy](https://caddyserver.com):
 
 ```
-engimprove.example.com {
+speak-me.example.com {
     basic_auth {
         me <hash from: caddy hash-password>
     }

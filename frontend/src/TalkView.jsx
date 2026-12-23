@@ -11,7 +11,8 @@ const PHASE = {
   speaking: "Alex đang nói",
 };
 const saved = () => {
-  try { return JSON.parse(localStorage.getItem("engimprove") || "{}"); } catch { return {}; }
+  // "engimprove": khóa cũ, từ khi app còn tên EngImprove
+  try { return JSON.parse(localStorage.getItem("speak-me") || localStorage.getItem("engimprove") || "{}"); } catch { return {}; }
 };
 
 function Choice({ legend, options, value, onChange }) {
@@ -49,7 +50,7 @@ export default function TalkView({ config, status, onLive, onDone }) {
   const pick = (key) => (value) => {
     const next = { ...setup, [key]: value };
     setSetup(next);
-    try { localStorage.setItem("engimprove", JSON.stringify(next)); } catch { /* không lưu được cũng không sao */ }
+    try { localStorage.setItem("speak-me", JSON.stringify(next)); } catch { /* không lưu được cũng không sao */ }
   };
 
   useEffect(() => { end.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [turns, live, note]);

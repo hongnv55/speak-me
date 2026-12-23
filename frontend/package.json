@@ -1,5 +1,5 @@
 {
-  "name": "engimprove-web",
+  "name": "speak-me-web",
   "private": true,
   "type": "module",
   "scripts": { "dev": "vite", "build": "vite build" },

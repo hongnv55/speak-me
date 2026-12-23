@@ -36,9 +36,9 @@ bash start.sh
 | `bash start.sh test` | Đo chất lượng sửa lỗi và tốc độ, khi app đang chạy |
 | `bash start.sh bench 1 5 6` | Giả lập 1, 5 và 6 người cùng nói; tắt app trước |
 
-Python, uv, llama.cpp và các thư viện nằm trong `~/.local/share/engimprove`. Không cài gì vào hệ thống. Nếu bản llama.cpp dựng sẵn không chạy được trên CPU của bạn, script tự biên dịch, khi đó cần `git` và `build-essential`.
+Python, uv, llama.cpp và các thư viện nằm trong `~/.local/share/speak-me`. Không cài gì vào hệ thống. Nếu bản llama.cpp dựng sẵn không chạy được trên CPU của bạn, script tự biên dịch, khi đó cần `git` và `build-essential`.
 
-Log: `~/.local/share/engimprove/logs/`.
+Log: `~/.local/share/speak-me/logs/`.
 
 ## Docker
 
@@ -80,7 +80,7 @@ docker compose restart
 Xem log từng thành phần và chạy phép đo:
 
 ```bash
-docker compose exec app sh -c 'tail -n 50 /opt/engimprove/logs/*.log'
+docker compose exec app sh -c 'tail -n 50 /opt/speak-me/logs/*.log'
 docker compose exec app bash start.sh test
 docker compose down && docker compose run --rm app bash start.sh bench 1 5 6
 ```
@@ -156,7 +156,7 @@ Rồi mở <http://localhost:8321> trên máy đó.
 **Reverse proxy có HTTPS**, cho điện thoại hoặc khi cần địa chỉ cố định. Ví dụ với [Caddy](https://caddyserver.com):
 
 ```
-engimprove.example.com {
+speak-me.example.com {
     basic_auth {
         me <chuỗi băm từ: caddy hash-password>
     }

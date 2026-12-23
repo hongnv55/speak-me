@@ -12,7 +12,7 @@ import httpx
 
 from . import settings
 
-log = logging.getLogger("engimprove.memory")
+log = logging.getLogger("speak-me.memory")
 
 KEEP = 8  # số lượt gần nhất luôn giữ nguyên văn
 CHUNK = 10  # mỗi lần đưa cho LLM tóm tắt bấy nhiêu lượt, để không chiếm CPU quá lâu

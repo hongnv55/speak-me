@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# EngImprove: bash start.sh           cài (lần đầu) rồi chạy
+# Speak Me: bash start.sh           cài (lần đầu) rồi chạy
 #             bash start.sh install   cài lại thư viện và model
 #             bash start.sh deps      chỉ cài thư viện, không tải model (dùng khi build Docker)
 #             bash start.sh bench 1 5 6   giả lập 1, 5, 6 người cùng nói (tắt app trước)
@@ -11,7 +11,11 @@ say()  { printf '\033[1;34m▸ %s\033[0m\n' "$*"; }
 die()  { printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 conf() { local v="${!1:-}"; [ -n "$v" ] || v="$(grep -E "^$1=" config.env | tail -1 | cut -d= -f2- | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//')"; echo "${v:-${2:-}}"; }
 
-RUNTIME="$(conf RUNTIME_DIR "$HOME/.local/share/engimprove")"; RUNTIME="${RUNTIME/#\~/$HOME}"
+RUNTIME="$(conf RUNTIME_DIR "$HOME/.local/share/speak-me")"; RUNTIME="${RUNTIME/#\~/$HOME}"
+# Tên cũ là EngImprove: chuyển thư mục cài cũ sang tên mới thay vì tải lại, rồi kiểm tra lại thư viện một lần.
+if [ "$RUNTIME" = "$HOME/.local/share/speak-me" ] && [ ! -e "$RUNTIME" ] && [ -d "$HOME/.local/share/engimprove" ]; then
+  mv "$HOME/.local/share/engimprove" "$RUNTIME" && rm -f "$RUNTIME"/.installed-*
+fi
 MODELS="$(conf MODELS_DIR "$PWD/models")"; MODELS="${MODELS/#\~/$HOME}"; [[ "$MODELS" = /* ]] || MODELS="$PWD/$MODELS"
 export RUNTIME_DIR="$RUNTIME" MODELS_DIR="$MODELS" HF_HOME="$MODELS/hf" TORCH_HOME="$MODELS/torch" NLTK_DATA="$MODELS/nltk"
 export UV_LINK_MODE=copy HF_HUB_DISABLE_TELEMETRY=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 TOKENIZERS_PARALLELISM=false
@@ -28,11 +32,11 @@ install_llama() {
   say "Tải llama.cpp (bản CPU dựng sẵn)"
   local url="" tmp="$RUNTIME/llama.tmp"
   rm -rf "$tmp" "$RUNTIME/llama"; mkdir -p "$tmp"
-  # Tự tải bằng trình duyệt: đặt file llama-*-bin-ubuntu-x64.tar.gz vào thư mục engimprove (hoặc models/)
+  # Tự tải bằng trình duyệt: đặt file llama-*-bin-ubuntu-x64.tar.gz vào thư mục speak-me (hoặc models/)
   local archive; archive="$(ls -t llama-*-bin-ubuntu-x64.tar.gz "$MODELS"/llama-*-bin-ubuntu-x64.tar.gz 2>/dev/null | head -1)"
   [ -z "$archive" ] || { say "Dùng file có sẵn: $archive"; url="file://$(readlink -f "$archive" | sed 's/ /%20/g')"; }
   [ -n "${url:-}" ] || url="$(curl -fsSL 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10' \
-        | grep -oE 'https://[^"]+/llama-[^"/]+-bin-ubuntu-x64\.tar\.gz' | head -1)"
+        | grep -oE '"browser_download_url": *"[^"]+/llama-[^"/]+-bin-ubuntu-x64\.tar\.gz"' | head -1 | cut -d'"' -f4)"
   if [ -n "$url" ] && curl -fL --retry 3 --progress-bar "$url" | tar -xz -C "$tmp"; then
     local bin; bin="$(find "$tmp" -name llama-server -type f | head -1)"
     if [ -n "$bin" ]; then

@@ -51,7 +51,7 @@ def physical_cores() -> int:
     return len(seen) or max(1, (os.cpu_count() or 2) // 2)
 
 
-RUNTIME = Path(get("RUNTIME_DIR") or Path.home() / ".local/share/engimprove").expanduser()
+RUNTIME = Path(get("RUNTIME_DIR") or Path.home() / ".local/share/speak-me").expanduser()
 MODELS = ROOT / Path(get("MODELS_DIR") or "models").expanduser()  # đường dẫn tuyệt đối thì giữ nguyên
 DATA = Path(get("DATA_DIR") or ROOT / "data")
 

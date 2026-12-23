@@ -24,9 +24,14 @@ from .memory import Memory
 from .metrics import SILENCE_MS, Metrics, folder_mb, llm_info, system, timing_fields
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-log = logging.getLogger("engimprove")
+log = logging.getLogger("speak-me")
 
-db = DB(settings.DATA / "engimprove.db")
+# Tên cũ của app là EngImprove: chuyển file dữ liệu cũ sang tên mới, giữ nguyên lịch sử.
+if (settings.DATA / "engimprove.db").exists() and not (settings.DATA / "speak-me.db").exists():
+    for suffix in ("-wal", "-shm", ""):
+        if (settings.DATA / f"engimprove.db{suffix}").exists():
+            (settings.DATA / f"engimprove.db{suffix}").rename(settings.DATA / f"speak-me.db{suffix}")
+db = DB(settings.DATA / "speak-me.db")
 AUDIO = settings.DATA / "audio"
 AUDIO.mkdir(parents=True, exist_ok=True)
 recognizer = Recognizer()
@@ -58,7 +63,7 @@ async def lifespan(_: FastAPI):
     reviewer.stop_server()
 
 
-app = FastAPI(title="EngImprove", lifespan=lifespan)
+app = FastAPI(title="Speak Me", lifespan=lifespan)
 
 
 # ---------- STT cho speech-to-speech ----------

@@ -14,7 +14,7 @@ import httpx
 from . import settings, tutor
 from .metrics import timing_fields
 
-log = logging.getLogger("engimprove.llm")
+log = logging.getLogger("speak-me.llm")
 
 
 async def chat_json(url: str, messages: list[dict], schema: dict, *, max_tokens: int, slot: int | None = None,

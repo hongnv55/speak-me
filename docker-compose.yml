@@ -1,12 +1,12 @@
 # docker compose up --build        start (first run downloads about 4 GB of models)
 # docker compose down              stop
 # Optional overrides go in a .env file: HOST_PORT, BIND_ADDR, PUID, PGID, MODELS_PATH, DATA_PATH
-name: engimprove
+name: speak-me
 
 services:
   app:
     build: .
-    image: engimprove:local
+    image: speak-me:local
     init: true
     user: "${PUID:-1000}:${PGID:-1000}"        # owner of ./models and ./data on the host
     ports:

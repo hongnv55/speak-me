@@ -37,7 +37,7 @@ export default function App() {
   return (
     <>
       <header>
-        <span className="brand">EngImprove</span>
+        <span className="brand">Speak Me</span>
         <nav aria-label="Các mục">
           {TABS.map(([id, label]) => (
             <button key={id} aria-current={tab === id ? "page" : undefined} disabled={live && !WHILE_LIVE.includes(id)} onClick={() => { setTab(id); setSession(null); }}>{label}</button>
