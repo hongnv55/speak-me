@@ -1,0 +1,4 @@
+faster-qwen3-tts ; python_version < "3"
+nano-parakeet ; python_version < "3"
+torch==2.11.0
+torchaudio==2.11.0

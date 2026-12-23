@@ -1,0 +1,32 @@
+# Model: tải riêng, xem models/README.md
+models/*
+!models/README.md
+*.gguf
+*.onnx
+*.pth
+*.pt
+*.jit
+*.safetensors
+
+# Dữ liệu cá nhân: lịch sử nói chuyện, file ghi âm
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Thư viện, file tạm, log
+frontend/node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+llama-*.tar.gz
+
+# Khóa, mật khẩu
+.env
+
+# Cài đặt riêng của máy
+.vscode/
+.idea/
+.DS_Store
