@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # EngImprove: bash start.sh           cài (lần đầu) rồi chạy
 #             bash start.sh install   cài lại thư viện và model
+#             bash start.sh deps      chỉ cài thư viện, không tải model (dùng khi build Docker)
 #             bash start.sh bench 1 5 6   giả lập 1, 5, 6 người cùng nói (tắt app trước)
 #             bash start.sh test      đo chất lượng/tốc độ (khi app đang chạy)
 set -uo pipefail
@@ -85,12 +86,13 @@ install_all() {
 
 case "${1:-run}" in
   install) rm -f "$MARK" "$MODELS_MARK"; install_all; fetch_models; say "Cài xong. Chạy: bash start.sh"; exit 0 ;;
+  deps)    install_all; exit 0 ;;
   test)    [ -x "$PY" ] || die "Chưa cài. Chạy: bash start.sh"; HF_HUB_OFFLINE=1 exec "$PY" scripts/bench.py ;;
   bench)   [ -x "$PY" ] || die "Chưa cài. Chạy: bash start.sh"
            if (exec 3<>"/dev/tcp/127.0.0.1/$(conf LLM_PORT 8323)") 2>/dev/null; then die "App đang chạy. Nhấn Ctrl+C ở cửa sổ đó trước, để số đo không bị lẫn."; fi
            shift; HF_HUB_OFFLINE=1 exec "$PY" -W ignore scripts/bench_multi.py "$@" ;;
   run)     ;;
-  *)       die "Lệnh không hợp lệ. Dùng: bash start.sh [install|test|bench]" ;;
+  *)       die "Lệnh không hợp lệ. Dùng: bash start.sh [install|deps|test|bench]" ;;
 esac
 
 [ -f "$MARK" ] || install_all
@@ -138,7 +140,7 @@ export HF_HUB_OFFLINE=1
 say "Khởi động LLM"
 eval "exec $LLM_CMD" >"$LOGS/llm.log" 2>&1 & PIDS+=($!); LLM_PID=$!
 say "Khởi động web và Parakeet"
-"$PY" -m uvicorn backend.app:app --host 127.0.0.1 --port "$APP_PORT" --log-level warning >"$LOGS/app.log" 2>&1 & PIDS+=($!); APP_PID=$!
+"$PY" -m uvicorn backend.app:app --host "$(conf APP_HOST 127.0.0.1)" --port "$APP_PORT" --log-level warning >"$LOGS/app.log" 2>&1 & PIDS+=($!); APP_PID=$!
 wait_for "Web" "http://127.0.0.1:$APP_PORT/api/config" "$APP_PID" "$LOGS/app.log" 60
 wait_for "LLM" "http://127.0.0.1:$(conf LLM_PORT 8323)/health" "$LLM_PID" "$LOGS/llm.log" 240
 say "Khởi động speech-to-speech (Silero, Smart Turn, Kokoro)"

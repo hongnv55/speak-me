@@ -1,0 +1,24 @@
+# docker compose up --build        start (first run downloads about 4 GB of models)
+# docker compose down              stop
+# Optional overrides go in a .env file: HOST_PORT, BIND_ADDR, PUID, PGID, MODELS_PATH, DATA_PATH
+name: engimprove
+
+services:
+  app:
+    build: .
+    image: engimprove:local
+    init: true
+    user: "${PUID:-1000}:${PGID:-1000}"        # owner of ./models and ./data on the host
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HOST_PORT:-8321}:8321"
+    volumes:
+      - ./config.env:/app/config.env:ro
+      - ${MODELS_PATH:-./models}:/app/models
+      - ${DATA_PATH:-./data}:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:8321/api/status | grep -q '\"ready\":true'"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15m                        # first run downloads the models
+    stop_grace_period: 20s

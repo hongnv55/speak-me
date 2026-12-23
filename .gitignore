@@ -9,7 +9,8 @@ models/*
 *.safetensors
 
 # Dữ liệu cá nhân: lịch sử nói chuyện, file ghi âm
-data/
+data/*
+!data/.gitkeep
 *.db
 *.db-shm
 *.db-wal

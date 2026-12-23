@@ -1,65 +1,98 @@
 # EngImprove
 
-Luyện nói tiếng Anh trên máy cá nhân. Bạn nói, Alex sửa ngay câu sai hoặc chưa hay bằng giọng nói, rồi trò chuyện tiếp. Giải thích tiếng Việt hiện trên màn hình.
+**English** | [Tiếng Việt](README.vi.md)
 
-## Chạy
+A voice tutor for Vietnamese learners of English that runs entirely on your own computer. You talk, and Alex corrects wrong or unnatural sentences out loud straight away, then carries on the conversation. No GPU, no API key; your voice never leaves the machine.
+
+![Platform](https://img.shields.io/badge/platform-Linux%20x86__64-informational) ![GPU](https://img.shields.io/badge/GPU-not%20required-success) ![Docker](https://img.shields.io/badge/docker-compose-blue)
+
+> **You:** Yesterday I go to the market and buy many fruit.
+> **Alex:** Quick fix: "Yesterday I went to the market and bought a lot of fruit." Nice! What did you get?
+
+## Highlights
+
+- **Spoken corrections in every turn**: grammar mistakes, and optionally sentences that are correct but unnatural.
+- **Explanations in Vietnamese** on screen, written while nobody is talking.
+- **Practice and history**: replay your recordings, revisit mistakes, or re-check a whole session with a reasoning model.
+- **Long conversations**: old turns are summarised automatically before the context fills up.
+- **Dashboard**: latency of each stage, tokens per second, RAM and CPU per component.
+
+The web interface is in Vietnamese. More in [Features](docs/en/features.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    B["Browser<br/>microphone and speaker"] <-->|audio| W["Web app<br/>FastAPI, SQLite"]
+    W <--> V["speech-to-speech<br/>turn detection"]
+    V --> S["Parakeet<br/>speech to text"]
+    S --> L["llama.cpp<br/>Qwen3.5 4B or Gemma 4 E2B"]
+    L --> T["Kokoro<br/>text to speech"]
+    T --> V
+```
+
+Details: [Architecture](docs/en/architecture.md).
+
+## Requirements
+
+| | Minimum (estimate) | Recommended (in use) |
+|---|---|---|
+| OS | Linux x86_64 | Linux x86_64 |
+| CPU | 4 physical cores with AVX2 | 8 cores |
+| RAM | 12 GB | 16 GB |
+| Free disk | 10 GB | 15 GB or more |
+| GPU | none | none |
+
+You also need `curl` (native) or Docker with Compose v2, and a recent browser. An internet connection is needed only for the first installation.
+
+## Quick start
+
+```bash
+git clone https://github.com/hongnv55/speak-me.git
+cd speak-me
+```
+
+**Native**
 
 ```bash
 bash start.sh
 ```
 
-Lần đầu script tự cài thư viện và tải model (model khoảng 4,5 GB vào `models/`, thư viện khoảng 1,5 GB vào `~/.local/share/engimprove`). Các lần sau chỉ cần nạp model. Khi hiện `✓ Sẵn sàng`, trình duyệt mở http://localhost:8321. Nhấn `Ctrl+C` để tắt.
-
-Cần Linux x86_64 và `curl`. Không cần GPU, Python hay Node.
-
-## Dashboard
-
-Mục **Dashboard** hiện thời gian chờ từng khâu (im lặng, nghe, nghĩ, cất giọng), tốc độ LLM, RAM và CPU của từng thành phần, và so sánh các model đã dùng. Mở được cả khi đang nói chuyện.
-
-## Đo trên máy này
-
-Để app chạy, mở cửa sổ khác:
+**Docker**
 
 ```bash
-bash start.sh test
+docker compose up --build
 ```
 
-Script đo 40 câu (20 sai, 10 chưa tự nhiên, 10 đã tốt): tỉ lệ sửa đúng, sửa nhầm, độ trễ; và Parakeet có giữ nguyên lỗi khi nghe không.
+The first run downloads about 4 GB of models into `models/`. When you see `✓ Sẵn sàng` (ready), open <http://localhost:8321>. Press `Ctrl+C` to stop.
 
-Giả lập nhiều người cùng nói (tắt app trước):
+If the download is blocked on your network, see [Downloading models by hand](docs/en/deployment.md#downloading-models-by-hand).
 
-```bash
-bash start.sh bench 1 5 6
-```
+## Configuration
 
-## Đổi sang Qwen3.5-4B
+Edit `config.env`, then restart. The settings people change most:
 
-Trong `config.env`, đổi `LLM_PROFILE=gemma` thành `LLM_PROFILE=qwen`, rồi chạy lại `bash start.sh`. Model mới tự tải nếu chưa có. Muốn dùng model khác, đổi `GEMMA_REPO`/`GEMMA_FILE` hoặc `QWEN_REPO`/`QWEN_FILE`.
-
-## Chỉnh thường gặp (config.env)
-
-| Vấn đề | Sửa |
+| Setting | Purpose |
 |---|---|
-| Alex cướp lời khi bạn ngập ngừng | tăng `END_SILENCE_MS` lên 900-1200 |
-| Tiếng ồn kích hoạt micro | tăng `VAD_THRESHOLD` lên 0.7 |
-| Muốn giọng Anh-Anh | `KOKORO_LANG=b`, rồi `bash start.sh install` để tải giọng |
-| Muốn Alex nhớ lâu hơn | tăng `LLM_CTX` lên 8192. Đạt `LLM_COMPACT_AT` (90%) thì tự tóm tắt lượt cũ |
-| Soát lại quá chậm | `REVIEW_THINK_TOKENS=0` |
-| Không muốn lưu ghi âm | `SAVE_AUDIO=0` |
+| `LLM_PROFILE` | `qwen` (Qwen3.5 4B) or `gemma` (Gemma 4 E2B) |
+| `END_SILENCE_MS` | Raise to 900-1200 if Alex interrupts your pauses |
+| `KOKORO_LANG` | `a` American, `b` British |
+| `LLM_CTX` | Larger means Alex remembers more, and uses more RAM |
 
-Lời dặn cho Alex (prompt), chủ đề và độ khó nằm ở `backend/tutor.py`.
+All settings: [Deployment](docs/en/deployment.md#configuration).
 
-## Cấu trúc
+## Documentation
 
-| Phần | Vai trò |
+| Document | Contents |
 |---|---|
-| `backend/app.py` | Web, proxy realtime, STT Parakeet INT8, lưu SQLite |
-| `backend/voice_server.py` | Chạy speech-to-speech: Silero VAD, Smart Turn, Kokoro |
-| `backend/metrics.py` | Đo từng khâu cho mục Dashboard |
-| `backend/llm.py` | llama.cpp: giải thích lúc rảnh, soát lại cả buổi bằng Qwen |
-| `backend/tutor.py` | Prompt, tách câu sửa |
-| `frontend/` | React. Bản build sẵn ở `frontend/dist`; sửa xong chạy `npm install && npm run build` |
-| `models/` | Toàn bộ model. Xem `models/README.md` nếu muốn tự tải |
-| `data/` | Lịch sử và ghi âm của bạn, chỉ nằm trên máy này |
+| [Features](docs/en/features.md) | What each screen does and how corrections work |
+| [Architecture](docs/en/architecture.md) | Components, data flow, memory, storage, API |
+| [Deployment](docs/en/deployment.md) | Native and Docker setup, configuration, access from other devices, troubleshooting |
 
-Log: `~/.local/share/engimprove/logs/`. Hai tệp trong `frontend/public/worklets/` lấy từ huggingface/speech-to-speech (Apache-2.0, giấy phép ở `third_party/`).
+## Privacy
+
+Recordings and history stay in `data/` on your machine. The app has no login, so it only accepts connections from the same computer by default.
+
+## Credits
+
+Built on [speech-to-speech](https://github.com/huggingface/speech-to-speech), [llama.cpp](https://github.com/ggml-org/llama.cpp), [Parakeet TDT 0.6B v3](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx), [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), [Silero VAD](https://github.com/snakers4/silero-vad) and [Smart Turn](https://huggingface.co/pipecat-ai/smart-turn-v3). Each model and library keeps its own licence. The two files in `frontend/public/worklets/` come from speech-to-speech (Apache-2.0, see `third_party/`).

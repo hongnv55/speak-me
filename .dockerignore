@@ -1,0 +1,10 @@
+*
+!start.sh
+!requirements.lock
+!config.env
+!backend
+!scripts
+!third_party
+!frontend/dist
+**/__pycache__
+!llama-*-bin-ubuntu-x64.tar.gz
